@@ -126,11 +126,13 @@ dialog::backdrop{background:#0007}dialog label{margin-top:8px}dialog h2{margin-b
 <script>
 /* ===== Firebase: Console থেকে কনফিগ এনে এখানে বসান। খালি থাকলে অ্যাপ শুধু ফোনে সেভ করবে ===== */
 const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  databaseURL: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyCNjfaRt3A1cwbX7l7M9ddpfhhyfQFKvvo",
+  authDomain: "pickora-bc987.firebaseapp.com",
+  databaseURL: "https://pickora-bc987-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "pickora-bc987",
+  storageBucket: "pickora-bc987.firebasestorage.app",
+  messagingSenderId: "1000770805466",
+  appId: "1:1000770805466:web:3abe587cf9fc7a79fe4fe3"
 };
 
 const KEY='pickora-v1', UNITS=['','কেজি','গ্রাম','লিটার','পিস','ডজন','পাতা','বক্স','প্যাকেট','জন','বার'];
@@ -180,9 +182,24 @@ function save(changes){
   write(cacheKey(),S);
   if(user){
     const q=read(pendKey())||{};
-    Object.assign(q,changes);write(pendKey(),q);flush();
+    for(const [p,v] of Object.entries(changes))enqueue(q,p,v);
+    write(pendKey(),q);flush();
   }
   render();
+}
+function enqueue(q,path,val){
+  const parts=path.split('/');
+  for(let n=1;n<parts.length;n++){
+    const up=parts.slice(0,n).join('/');
+    if(!(up in q))continue;
+    const root=q[up]&&typeof q[up]==='object'?JSON.parse(JSON.stringify(q[up])):{};
+    let o=root;const rest=parts.slice(n),last=rest.pop();
+    rest.forEach(k=>o=o[k]||(o[k]={}));
+    if(val===null)delete o[last];else o[last]=val;
+    q[up]=root;return;
+  }
+  Object.keys(q).filter(k=>k.startsWith(path+'/')).forEach(k=>delete q[k]);
+  q[path]=val;
 }
 function flush(){
   const q=read(pendKey());
