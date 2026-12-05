@@ -78,6 +78,7 @@ dialog::backdrop{background:#0007}dialog label{margin-top:8px}dialog h2{margin-b
 .meta .to b{display:block;font-size:20px;color:#f26a1b;border-bottom:1.5px solid #f7b487;padding-bottom:3px;margin-bottom:4px}
 .contacts{flex:1;min-width:0;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px 18px;font-size:12px}
 .contacts span{display:flex;align-items:center;gap:6px}
+.contacts img{flex:none}
 .contacts i{width:20px;height:20px;border-radius:50%;background:#f26a1b;flex:none}
 .contacts i svg{display:block;margin:4px}
 .page table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
@@ -93,12 +94,12 @@ dialog::backdrop{background:#0007}dialog label{margin-top:8px}dialog h2{margin-b
 .summary .left h4{color:#f26a1b;font-size:17px;margin-bottom:4px}.summary .left div{margin-bottom:12px}
 .summary .right{width:270px;font-size:14px}
 .summary .line{display:flex;justify-content:space-between;padding:2px 14px}
-.summary .total{display:flex;margin-top:14px;height:46px;color:#fff;font-weight:700;align-items:stretch}
+.summary .total{display:flex;margin-top:14px;height:46px;color:#fff;font-weight:700;background-size:100% 100%}
 .summary .total span,.summary .total b{display:flex;align-items:center;justify-content:center}
-.summary .total span{width:120px;font-size:17px;background:linear-gradient(90deg,#f26a1b,#ff9d24)}
-.summary .total b{flex:1;font-size:21px;background:linear-gradient(115deg,#fff 0,#fff 9%,#0b4020 9%)}
+.summary .total span{width:122px;font-size:17px}.summary .total b{flex:1;font-size:21px;padding-left:12px}
+.subject{position:absolute;left:297px;width:200px;top:52px;text-align:center;font-size:17px;font-weight:700;color:#0b4020;line-height:1.4;overflow-wrap:anywhere}
 .sign{position:absolute;bottom:80px;width:190px;text-align:center;border-top:1.5px solid #8a928c;padding-top:5px;font-size:14px;font-weight:600;line-height:1.35}
-.sign small{display:block;font-weight:400}.sign.sl2{left:240px}.sign.sr{right:50px}
+.sign small{display:block;font-weight:400}.sign.sl2{left:50px}.sign.sr{right:50px}
 .thanks{position:absolute;left:100px;right:100px;bottom:36px;text-align:center;font-size:13px;color:#0b4020;font-weight:600}
 .opts label.ck{display:inline-flex;gap:6px;align-items:center;margin:8px 14px 0 0;color:var(--ink);font-size:15px}
 .opts .ck input{width:20px;height:20px;accent-color:var(--g2)}
@@ -162,7 +163,7 @@ function seed(){
 let user=null, ref=null, auth=null, tab='shop', cat='', openPresets=false;
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const DOC={title:'Pickora',subtitle:'বাজারের হিসাব',date:'',person:'',note:'',hName:'নাম ও বিবরণ',hQty:'পরিমাণ',hRate:'দর',hAmt:'টাকা',signLabel:'Shafiq Kazi',heading:'বাজার লিস্ট ও হিসাব',address:'',refNo:'',footTitle:'আপনার সহযোগিতার জন্য ধন্যবাদ',payName:'',payNo:'',payInfo:'',vat:'',sign2:false,sign2Label:'গ্রাহকের স্বাক্ষর',signRole:'',phone:'01958562549',email:'shafiqkazi007@gmail.com',footAddr:'Khalishpur, Khulna',logo:true,qty:true,rate:true,cats:false,words:true,sign:true};
+const DOC={total:true,amt:true,serial:true,showDate:true,showSubject:false,subject:'',hSl:'নং',dateLabel:'তারিখ',totalLabel:'সর্বমোট',wordsLabel:'কথায়',noteLabel:'নোট',personLabel:'প্রাপক',payTitle:'পেমেন্ট তথ্য',refLabel:'রসিদ নং',title:'Pickora',subtitle:'বাজারের হিসাব',date:'',person:'',note:'',hName:'নাম ও বিবরণ',hQty:'পরিমাণ',hRate:'দর',hAmt:'টাকা',signLabel:'Shafiq Kazi',heading:'বাজার লিস্ট ও হিসাব',address:'',refNo:'',footTitle:'আপনার সহযোগিতার জন্য ধন্যবাদ',payName:'',payNo:'',payInfo:'',vat:'',sign2:false,sign2Label:'গ্রাহকের স্বাক্ষর',signRole:'',phone:'01958562549',email:'shafiqkazi007@gmail.com',footAddr:'Khalishpur, Khulna',logo:true,qty:true,rate:true,cats:false,words:true,sign:true};
 const norm=d=>({categories:{},presets:{},cart:{},history:{},budget:0,...d,doc:{...DOC,...(d&&d.doc)}});
 let S=norm(read(KEY)||seed());
 const cacheKey=()=>user?KEY+'-'+user.uid:KEY;
@@ -267,11 +268,12 @@ function docCard(){
   const txt=(k,t,ph='')=>`<label>${t}<input data-doc="${k}" value="${esc(d[k])}" placeholder="${ph}" maxlength="120"></label>`;
   const ck=(k,t)=>`<label class="ck"><input type="checkbox" data-doc="${k}" ${d[k]?'checked':''}>${t}</label>`;
   return `<section class="card opts"><div class="head"><h2>PDF / JPG সাজান</h2><button class="link" data-act="resetDoc">ডিফল্ট</button></div>
-  ${txt('title','নাম / শিরোনাম (বামে)')}${txt('subtitle','উপ-শিরোনাম')}${txt('heading','বড় লেখা (ডানে)')}
+  ${ck('showSubject','Subject (মাঝখানে)')}${d.showSubject?txt('subject','Subject লিখুন'):''}${txt('title','নাম / শিরোনাম (বামে)')}${txt('subtitle','উপ-শিরোনাম')}${txt('heading','বড় লেখা (ডানে)')}
   <label>তারিখ (ফাঁকা থাকলে আজ)<input type="date" data-doc="date" value="${esc(d.date)}"></label>
   ${txt('person','কার জন্য (ঐচ্ছিক)','নাম লিখুন')}${txt('address','ঠিকানা / মোবাইল (ঐচ্ছিক)')}${txt('refNo','রসিদ নম্বর (ঐচ্ছিক)')}${txt('note','নোট (ঐচ্ছিক)')}${txt('payName','পেমেন্ট: অ্যাকাউন্ট নাম')}${txt('payNo','পেমেন্ট: অ্যাকাউন্ট / বিকাশ নম্বর')}${txt('payInfo','পেমেন্ট: ব্যাংক / অন্যান্য')}${txt('vat','ভ্যাট % (ফাঁকা থাকলে নেই)')}${txt('footTitle','ধন্যবাদ লেখা')}${txt('phone','নিচে: মোবাইল')}${txt('email','নিচে: ইমেইল')}${txt('footAddr','নিচে: ঠিকানা')}
   <div class="two" style="margin:0">${txt('hName','১ম কলাম')}${txt('hQty','পরিমাণ কলাম')}${txt('hRate','দর কলাম')}${txt('hAmt','টাকা কলাম')}</div>
-  ${ck('logo','লোগো')}${ck('qty','পরিমাণ/একক')}${ck('rate','দর')}${ck('cats','ক্যাটাগরি')}${ck('words','কথায় টাকা')}${ck('sign','স্বাক্ষর (ডানে)')}${ck('sign2','গ্রাহকের স্বাক্ষর (বামে)')}
+  <div class="two" style="margin:0">${txt('hSl','নম্বর কলাম')}${txt('dateLabel','তারিখ লেখা')}${txt('refLabel','রসিদ লেখা')}${txt('personLabel','প্রাপক লেখা')}${txt('totalLabel','সর্বমোট লেখা')}${txt('wordsLabel','কথায় লেখা')}${txt('noteLabel','নোট লেখা')}${txt('payTitle','পেমেন্ট শিরোনাম')}</div>
+  ${ck('serial','নম্বর কলাম')}${ck('amt','টাকা কলাম')}${ck('total','সর্বমোট')}${ck('showDate','তারিখ')}${ck('logo','লোগো')}${ck('qty','পরিমাণ/একক')}${ck('rate','দর')}${ck('cats','ক্যাটাগরি')}${ck('words','কথায় টাকা')}${ck('sign','স্বাক্ষর (ডানে)')}${ck('sign2','গ্রাহকের স্বাক্ষর (বামে)')}
   ${d.sign?txt('signLabel','ডানের স্বাক্ষরকারীর নাম')+txt('signRole','পদবি'):''}${d.sign2?txt('sign2Label','বামের স্বাক্ষরের লেখা'):''}</section>`;
 }
 function histView(){
@@ -338,23 +340,46 @@ function cornerArt(){
   x.fillStyle='#0b4020';x.fillRect(46,124,694,5);
   return c.toDataURL('image/png');
 }
-const ICONS=['M2 1h3l1 3-1.5 1c.8 1.600 1.900 2.700 3.500 3.500L9 7l3 1v3C6 11 1 6 2 1z','M1 2.500h10v7H1zM1.800 3.300L6 6.500l4.200-3.200','M6 0C3.800 0 2 1.700 2 3.900 2 6.800 6 12 6 12s4-5.200 4-8.100C10 1.700 8.200 0 6 0z'];
-const icon=k=>`<i><svg width="12" height="12" viewBox="0 0 12 12"><path d="${ICONS[k]}" fill="${k===1?'none':'#fff'}" stroke="#fff" stroke-width="${k===1?1:0}"/></svg></i>`;
+function totalArt(){
+  const c=document.createElement('canvas');c.width=1080;c.height=184;
+  const x=c.getContext('2d');x.scale(4,4);
+  const g=x.createLinearGradient(0,0,132,0);g.addColorStop(0,'#f26a1b');g.addColorStop(1,'#ff9d24');
+  x.fillStyle=g;x.fill(new Path2D('M0 0H132L112 46H0Z'));
+  x.fillStyle='#0b4020';x.fill(new Path2D('M146 0H270V46H126Z'));
+  return c.toDataURL('image/png');
+}
+/* 0 ফোন, 1 ইমেইল, 2 ঠিকানা */
+function icon(k){
+  const c=document.createElement('canvas');c.width=c.height=96;
+  const x=c.getContext('2d');x.scale(4,4);x.lineCap=x.lineJoin='round';
+  if(k===0){
+    x.fillStyle='#1faa4a';x.beginPath();x.arc(12,12,12,0,7);x.fill();
+    x.fillStyle='#fff';x.fill(new Path2D('M7 5.5L9.8 5.2L11.3 9L9.6 10.4C10.6 12.4 11.8 13.6 13.8 14.5L15.2 12.8L18.8 14.4L18.5 17.2C18 18.4 16.800 19 15.5 18.8C10 18 6 13.800 5.2 8.5C5.100 7.2 5.8 6 7 5.500Z'));
+  }else if(k===1){
+    x.fillStyle='#d93025';x.fillRect(2,5,20,14);
+    x.strokeStyle='#fff';x.lineWidth=1.8;x.stroke(new Path2D('M4 7.500L12 13.5L20 7.500'));
+  }else{
+    x.fillStyle='#e53935';x.fill(new Path2D('M12 1C7.500 1 4 4.500 4 9C4 14.500 12 23 12 23S20 14.500 20 9C20 4.500 16.500 1 12 1Z'));
+    x.fillStyle='#fff';x.beginPath();x.arc(12,9,3.2,0,7);x.fill();
+  }
+  return `<img src="${c.toDataURL('image/png')}" width="20" height="20">`;
+}
 /* A4 পাতা বানায়; জায়গা শেষ হলে নতুন পাতা */
 function buildSheet(){
   const d=S.doc, all=list(S.cart), box=$('#sheet');
   const showQ=d.qty&&all.some(i=>qtyText(i)), showR=d.rate&&all.some(i=>num(i.qty));
-  const cols=3+showQ+showR;
+  const cols=1+showQ+showR+!!d.serial+!!d.amt;
   const date=(d.date?new Date(d.date+'T00:00'):new Date()).toLocaleDateString('bn-BD',{day:'2-digit',month:'2-digit',year:'numeric'});
   const sub=sum(all), vp=num(String(d.vat).replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c))), tax=Math.round(sub*vp)/100, grand=sub+tax;
   const frame=`<img class="bg" src="${cornerArt()}">
-  <div class="brand">${d.logo?`<img src="${$('#logo').src}">`:''}<div><h3>${esc(d.title)}</h3><p>${esc(d.subtitle)}</p></div></div>
-  <div class="heading">${esc(d.heading)}<div class="refs">${d.refNo?`রসিদ নং : ${esc(d.refNo)}<br>`:''}তারিখ : ${date}</div></div>
+  <div class="brand" ${d.showSubject&&d.subject?'style="width:240px"':''}>${d.logo?`<img src="${$('#logo').src}">`:''}<div><h3>${esc(d.title)}</h3><p>${esc(d.subtitle)}</p></div></div>
+  ${d.showSubject&&d.subject?`<div class="subject">${esc(d.subject)}</div>`:''}
+  <div class="heading" ${d.showSubject&&d.subject?'style="width:200px;left:508px"':''}>${esc(d.heading)}<div class="refs">${d.refNo?`${esc(d.refLabel)} : ${esc(d.refNo)}<br>`:''}${d.showDate?`${esc(d.dateLabel)} : ${date}`:''}</div></div>
   <div class="thanks">${esc(d.footTitle)}</div>`;
   const pay=[['নাম',d.payName],['নম্বর',d.payNo],['বিবরণ',d.payInfo]].filter(x=>x[1]);
   const contacts=[d.phone,d.email,d.footAddr].map((v,k)=>v?`<span>${icon(k)}${esc(v)}</span>`:'').join('');
-  const meta=`<div class="meta"><div class="to">${d.person?`<small>প্রাপক :</small><b>${esc(d.person)}</b>`:''}${esc(d.address)}</div><div class="contacts">${contacts}</div></div>`;
-  const thead=`<tr><th class="sl">নং</th><th class="desc">${esc(d.hName)}</th>${showR?`<th class="r">${esc(d.hRate)}</th>`:''}${showQ?`<th class="q">${esc(d.hQty)}</th>`:''}<th class="a">${esc(d.hAmt)}</th></tr>`;
+  const meta=`<div class="meta"><div class="to">${d.person?`<small>${esc(d.personLabel)} :</small><b>${esc(d.person)}</b>`:''}${esc(d.address)}</div><div class="contacts">${contacts}</div></div>`;
+  const thead=`<tr>${d.serial?`<th class="sl">${esc(d.hSl)}</th>`:''}<th class="desc">${esc(d.hName)}</th>${showR?`<th class="r">${esc(d.hRate)}</th>`:''}${showQ?`<th class="q">${esc(d.hQty)}</th>`:''}${d.amt?`<th class="a">${esc(d.hAmt)}</th>`:''}</tr>`;
   let page,body,table,n=0;
   box.innerHTML='';
   function newPage(withTable=true){
@@ -368,14 +393,14 @@ function buildSheet(){
     const tr=document.createElement('tr');tr.className=cls||(table.querySelectorAll('tr:not(.cat)').length%2?'alt':'');tr.innerHTML=html;table.appendChild(tr);
     if(tooTall()&&table.children.length>1){tr.remove();newPage();table.appendChild(tr)}
   }
-  const cells=(sl,name,rate,qty,amt)=>`<td class="sl">${sl}</td><td>${name}</td>${showR?`<td class="r">${rate}</td>`:''}${showQ?`<td class="q">${qty}</td>`:''}<td class="a">${amt}</td>`;
+  const cells=(sl,name,rate,qty,amt)=>`${d.serial?`<td class="sl">${sl}</td>`:''}<td>${name}</td>${showR?`<td class="r">${rate}</td>`:''}${showQ?`<td class="q">${qty}</td>`:''}${d.amt?`<td class="a">${amt}</td>`:''}`;
   const row=i=>{n++;addRow(cells(bn(n),esc(i.name),num(i.qty)?tk(i.price):'',esc(qtyText(i)),tk(line(i))))};
   newPage();
-  if(d.cats)groups(all).forEach(([name,items])=>{addRow(`<td colspan="${cols-1}">${esc(name)}</td><td class="a">${tk(sum(items))}</td>`,'cat');items.forEach(row)});
+  if(d.cats)groups(all).forEach(([name,items])=>{addRow(`<td colspan="${d.amt?cols-1:cols}">${esc(name)}</td>${d.amt?`<td class="a">${tk(sum(items))}</td>`:''}`,'cat');items.forEach(row)});
   else all.forEach(row);
   const end=document.createElement('div');end.className='summary';
-  end.innerHTML=`<div class="left">${pay.length?`<div><h4>পেমেন্ট তথ্য</h4>${pay.map(([k,v])=>`${k} : ${esc(v)}`).join('<br>')}</div>`:''}${d.words?`<div><b>কথায় :</b> ${inWords(grand)}</div>`:''}${d.note?`<div><b>নোট :</b> ${esc(d.note)}</div>`:''}</div>
-  <div class="right">${vp?`<div class="line"><span>ভ্যাট (${bn(vp)}%)</span><span>${tk(tax)}</span></div>`:''}<div class="total"><span>সর্বমোট</span><b>${tk(grand)}</b></div></div>`;
+  end.innerHTML=`<div class="left">${pay.length?`<div><h4>${esc(d.payTitle)}</h4>${pay.map(([k,v])=>`${k} : ${esc(v)}`).join('<br>')}</div>`:''}${d.words&&d.total?`<div><b>${esc(d.wordsLabel)} :</b> ${inWords(grand)}</div>`:''}${d.note?`<div><b>${esc(d.noteLabel)} :</b> ${esc(d.note)}</div>`:''}</div>
+  <div class="right">${!d.total?'':`${vp?`<div class="line"><span>ভ্যাট (${bn(vp)}%)</span><span>${tk(tax)}</span></div>`:''}<div class="total" style="background-image:url(${totalArt()})"><span>${esc(d.totalLabel)}</span><b>${tk(grand)}</b></div>`}</div>`;
   body.appendChild(end);
   if(tooTall()){newPage(false);body.appendChild(end)}
   else{
@@ -460,7 +485,7 @@ document.addEventListener('change',e=>{
   if(k){
     const v=t.type==='checkbox'?t.checked:t.value;
     /* টাইপ করার সময় স্ক্রিন যেন লাফ না দেয় */
-    if(k==='sign'||k==='sign2'){save({['doc/'+k]:v})}else{const r=render;render=()=>{};save({['doc/'+k]:v});render=r}
+    if(k==='sign'||k==='sign2'||k==='showSubject'){save({['doc/'+k]:v})}else{const r=render;render=()=>{};save({['doc/'+k]:v});render=r}
     return;
   }
   const id=e.target.dataset.check;
